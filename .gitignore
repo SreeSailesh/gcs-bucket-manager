@@ -1,11 +1,16 @@
-# Credentials
+# Credentials & Secrets
 *.json
+*.pem
+*.p12
+*.key
+service-account*.json
 
 # OS files
 .DS_Store
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+._*
 
 # IDE / Editor
 .vscode/
@@ -13,11 +18,24 @@ Desktop.ini
 *.swp
 *.swo
 *~
+*.sublime-project
+*.sublime-workspace
 
 # Build artifacts
 dist/
 build/
+node_modules/
 
 # Environment
 .env
 .env.*
+.env.local
+.env.production
+
+# Logs
+*.log
+npm-debug.log*
+
+# Coverage / Testing
+coverage/
+.nyc_output/

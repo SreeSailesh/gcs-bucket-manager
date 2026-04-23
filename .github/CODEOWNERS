@@ -1,0 +1,15 @@
+# Code Owners
+# These users will be automatically requested for review on PRs that modify matching files.
+# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owner for everything
+* @SreeSailesh
+
+# Core application files
+/index.html @SreeSailesh
+/script.js @SreeSailesh
+/styles.css @SreeSailesh
+
+# Security-sensitive files
+/SECURITY.md @SreeSailesh
+/.github/ @SreeSailesh

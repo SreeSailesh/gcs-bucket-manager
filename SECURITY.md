@@ -6,7 +6,7 @@ If you discover a security vulnerability in this project, please report it respo
 
 **Do NOT open a public issue for security vulnerabilities.**
 
-Instead, please email the maintainers directly or use GitHub's [private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability) feature.
+Instead, please use GitHub's [private vulnerability reporting](https://github.com/SreeSailesh/gcs-bucket-manager/security/advisories/new) feature to submit your report securely.
 
 We will acknowledge receipt within 48 hours and aim to release a fix within 7 days for critical issues.
 

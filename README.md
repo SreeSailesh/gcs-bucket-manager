@@ -225,6 +225,68 @@ Then open `http://localhost:8080` in your browser.
 
 ---
 
+## 🔧 Troubleshooting
+
+### Authentication Errors
+
+**"Failed to authenticate" / 401 Unauthorized**
+- Your access token has expired (tokens last 1 hour). Click **Sign Out** and re-authenticate with your service account key.
+- Confirm the JSON key file is valid and not corrupted — it should have `"type": "service_account"` at the top level.
+- Check that the service account is not disabled in [Google Cloud Console → IAM → Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts).
+
+**"Invalid key" / JWT signing error**
+- The private key in your JSON may be malformed. Re-download a fresh JSON key from Google Cloud Console and try again.
+- Make sure you're uploading the full JSON key file, not just the private key PEM.
+
+**"403 Forbidden" on bucket or object operations**
+- The service account lacks the required permissions. Ensure it has the `Storage Admin` role, or at minimum the individual permissions listed in the Quick Start section.
+- If the bucket has uniform bucket-level access enabled, object-level ACLs are irrelevant — check IAM at the bucket or project level.
+
+---
+
+### CORS Errors
+
+**Requests blocked in the browser console with a CORS error**
+- GCS supports CORS for browser requests, but your bucket may not have a CORS configuration set. You can add one via `gsutil` or the Cloud Console:
+  ```bash
+  gsutil cors set cors.json gs://YOUR_BUCKET
+  ```
+  A permissive `cors.json` for local development:
+  ```json
+  [{"origin": ["*"], "method": ["GET", "DELETE", "PUT"], "responseHeader": ["Content-Type"], "maxAgeSeconds": 3600}]
+  ```
+- Note: CORS configuration is per-bucket. The OAuth2 token exchange (`oauth2.googleapis.com`) does not require CORS — only the Storage API calls do.
+
+**App doesn't load / Web Crypto API not available**
+- The app must be served over HTTP or HTTPS — it will not work when opened directly as a `file://` URL. Use `python -m http.server 8080` or VS Code Live Server as described in Quick Start.
+
+---
+
+### Performance & Large Buckets
+
+**Loading screen hangs or takes a very long time**
+- Buckets with a very large number of objects (millions+) take longer to scan. The progress bar will update bucket-by-bucket — let it complete.
+- If a specific bucket consistently causes the scan to stall, it may be hitting GCS API rate limits. Try refreshing — the 6 worker threads will retry automatically on transient errors.
+
+**Delete operations are slow**
+- Deletion throughput depends on GCS API rate limits for your project (default: ~1,000 object operations/second). The app uses up to 80 concurrent DELETE requests for maximum throughput. If you're seeing throttling (`429 Too Many Requests` in the Jobs Monitor), GCS is rate-limiting your project — this resolves on its own.
+
+**Browser tab crashes or becomes unresponsive**
+- Very large delete operations (millions of objects) consume significant browser memory. Consider breaking the operation into smaller batches by using prefix filters to scope the deletion.
+
+---
+
+### Jobs Monitor
+
+**Job shows errors but some objects were deleted**
+- Batch deletes are best-effort. If the GCS batch API endpoint is unavailable, the app falls back to individual DELETE requests. Errors shown per-object are the actual GCS API error messages.
+- Re-run the delete operation — already-deleted objects will return `404 Not Found` (counted as success) and the job will complete cleanly.
+
+**Jobs disappear after closing the tab**
+- Job history is stored in memory only and does not persist across page reloads or tab closes. This is by design — credentials are also cleared on close.
+
+---
+
 ## 📁 File Structure
 
 ```text
